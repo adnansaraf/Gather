@@ -500,10 +500,14 @@
     $('enterBtn').disabled = true;
     $('notice').textContent = 'Signing in…';
     try {
+      let loginId = $('email').value.trim();
+      if (loginId && !loginId.includes('@')) {
+        loginId = loginId.toLowerCase() + '@gather.local';
+      }
       const sess = await api(
         '/auth/v1/token?grant_type=password',
         'POST',
-        { email: $('email').value.trim(), password: $('password').value },
+        { email: loginId, password: $('password').value },
         false
       );
       saveSession(sess, $('rememberMe').checked);
