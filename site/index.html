@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#681d38">
+  <title>Gather • Wedding guest list</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sign-in View -->
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">⚭ Gather</div>
+      <h1>Family sign in</h1>
+      <p class="login-sub">Sign in with your family account to view and update the shared wedding guest list.</p>
+
+      <label class="field">
+        <span class="field-label">Email</span>
+        <input type="email" id="email" autocomplete="username" placeholder="name@example.com" required>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Password</span>
+        <div class="password-wrap">
+          <input type="password" id="password" autocomplete="current-password" required>
+          <button type="button" id="togglePw" class="pw-toggle" aria-label="Show password">Show</button>
+        </div>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="rememberMe" checked>
+        <span>Keep me signed in on this device</span>
+      </label>
+
+      <button id="enterBtn" class="btn-primary" type="submit">Sign in</button>
+      <p role="alert" id="notice" class="notice"></p>
+    </form>
+  </div>
+
+  <!-- Main App View -->
+  <main id="appView" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark">⚭ Gather</span>
+        <span id="syncPill" class="sync-pill" title="Database sync status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Connecting…</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="refreshBtn" class="icon-btn" title="Refresh list now" aria-label="Refresh list">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="btn-label">Refresh</span>
+        </button>
+        <button type="button" id="csvBtn" class="icon-btn" title="Download Excel CSV">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-label">CSV</span>
+        </button>
+        <button type="button" id="pdfBtn" class="icon-btn" title="Print or save as PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span class="btn-label">Print / PDF</span>
+        </button>
+        <button type="button" id="logoutBtn" class="icon-btn btn-ghost" title="Sign out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="btn-label">Sign out</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Wedding Planner</span>
+        <h1>Guest list</h1>
+        <p class="hero-sub">Shared family database · Auto-syncs every 20s and on tab focus</p>
+      </div>
+      <button type="button" id="addBtn" class="btn-primary hero-add-btn">＋ Add household</button>
+    </section>
+
+    <aside id="stats" class="stats-card" aria-label="Guest list summary"></aside>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="query" type="search" placeholder="Search name, place or phone… (press /)" aria-label="Search households">
+          <button type="button" id="clearQuery" class="search-clear" hidden aria-label="Clear search">×</button>
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="areaFilter" aria-label="Filter by place">
+            <option value="">All places</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort households">
+            <option value="newest">Newest first</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="count">Guests (high–low)</option>
+            <option value="status">Call status</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Layout view">
+            <button type="button" id="viewCards" class="is-active">Cards</button>
+            <button type="button" id="viewTable">Table</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabs" class="tabs" role="tablist" aria-label="Filter by status"></div>
+    </div>
+
+    <div id="msg" class="banner-msg" role="status"></div>
+    <div id="list"></div>
+    <table id="report"></table>
+
+    <details class="backup-panel">
+      <summary>Backup and import</summary>
+      <div class="backup-body">
+        Import a Gather JSON backup into an empty family list. Everyone with access sees imported guests.
+        <div class="backup-actions">
+          <button type="button" id="backupBtn">Save JSON backup</button>
+          <button type="button" id="restoreBtn">Import JSON backup</button>
+          <input type="file" hidden id="pickFile" accept=".json,application/json">
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- Mobile Floating Action Button -->
+  <button type="button" id="fabAdd" class="fab" hidden aria-label="Add household">＋ Add household</button>
+
+  <!-- Add / Edit Household Dialog -->
+  <dialog id="box" aria-labelledby="heading">
+    <form id="form" class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="heading">Add household</h2>
+        <button type="button" id="closeBoxBtn" class="btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span class="field-label">Guest or family name</span>
+          <input required maxlength="100" autocomplete="off" id="guest" placeholder="e.g. Mr. & Mrs. Rahman">
+        </label>
+        <div id="matches" class="matches-list"></div>
+
+        <label class="field">
+          <span class="field-label">Members including guest</span>
+          <input type="number" required min="1" max="999" inputmode="numeric" id="num">
+        </label>
+
+        <label class="field">
+          <span class="field-label">Phone (optional)</span>
+          <input type="tel" maxlength="25" pattern="[0-9+ \(\)\-]*" id="tel" placeholder="e.g. +880 1711-000000">
+        </label>
+
+        <label class="field">
+          <span class="field-label">Place or family note (optional)</span>
+          <input maxlength="100" id="area" list="areaSuggestions" placeholder="e.g. Dhaka · Groom's uncle">
+          <datalist id="areaSuggestions"></datalist>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Invitation status</span>
+          <select id="statusInput">
+            <option value="0">To call</option>
+            <option value="1">Call again</option>
+            <option value="2">✓ Invited</option>
+          </select>
+        </label>
+
+        <div id="err" class="form-err" role="alert"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="delBtn" class="btn-danger">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" id="saveBtn" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- In-app Confirmation Dialog (Delete / Duplicate / Import) -->
+  <dialog id="confirmBox" aria-labelledby="confirmTitle">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="confirmTitle">Confirm action</h2>
+      </div>
+      <div id="confirmText" class="confirm-body"></div>
+      <div class="dialog-footer">
+        <button type="button" id="confirmCancel">Cancel</button>
+        <button type="button" id="confirmOk" class="btn-danger-solid">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toasts" class="toast-container" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
